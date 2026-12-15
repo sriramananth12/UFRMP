@@ -1,4 +1,4 @@
-// Builds mitigation/programme.html from the UFRMP dashboard (../index.html),
+// Builds mitigation/programme.html from the UFRMP dashboard (../ufrmp.html),
 // so every mitigation programme page has the same features as the urban flood
 // page, starts with no data, and saves to its own Supabase schema.
 //
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-let html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+let html = readFileSync(join(here, '..', 'ufrmp.html'), 'utf8');
 
 function edit(find, replace, expected = 1) {
   const re = typeof find === 'string' ? new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g') : find;
@@ -36,11 +36,10 @@ edit('<p>Urban Flood Risk Management Programme. Sign in with the username and pa
   '<p><span id="progLoginName"></span>Sign in with the username and password you were given.</p>');
 edit('<button class="btn" type="submit" id="loginBtn">Sign in</button>',
   '<button class="btn" type="submit" id="loginBtn">Sign in</button>\n' +
-  '    <a href="index.html" style="display:block;text-align:center;margin-top:14px;font-size:12.5px;color:var(--water);">← All mitigation programmes</a>');
+  '    <a href="../" style="display:block;text-align:center;margin-top:14px;font-size:12.5px;color:var(--water);">← All programmes</a>');
 edit('<div class="brand-text">Urban Flood Risk<br>Management Programme</div>', '<div class="brand-text" id="progBrand">Mitigation Programme</div>');
 edit('<div class="brand-sub">UFRMP · ALL CITIES</div>', '<div class="brand-sub">ALL STATES</div>');
-edit('<button data-nav="dashboard" class="active">',
-  '<button onclick="location.href=\'index.html\'" title="Back to the list of mitigation programmes">⌂ All Programmes</button>\n      <button data-nav="dashboard" class="active">');
+edit('<button onclick="location.href=\'./\'" title="Back to the list of programmes">', '<button onclick="location.href=\'../\'" title="Back to the list of programmes">');
 edit('<div class="print-header-title">Urban Flood Risk Management Programme (UFRMP)</div>', '<div class="print-header-title" id="progPrintTitle">Mitigation Programme</div>');
 
 /* ---------- which programme this page shows ---------- */
@@ -53,7 +52,7 @@ edit('<script>\n/* -------------------------------------------------------------
 --------------------------------------------------------------- */
 const PROG_SLUG = new URLSearchParams(location.search).get('p') || '';
 const PROG = (window.MITIGATION_PROGRAMMES || []).find(p=>p.slug===PROG_SLUG);
-if(!PROG){ location.replace('index.html'); throw new Error('No mitigation programme "' + PROG_SLUG + '" in programmes.js'); }
+if(!PROG){ location.replace('../'); throw new Error('No mitigation programme "' + PROG_SLUG + '" in programmes.js'); }
 const PROG_NS = 'mitigation-' + PROG.slug + ':';
 const PROG_SUPABASE = window.MITIGATION_SUPABASE || {};
 const STATE_INFO = window.MITIGATION_STATE_INFO || {};
@@ -165,6 +164,7 @@ edit("function phasePill(phase){ return `<span class=\"pill ${PHASE_CLASS[phase]
 edit('<button data-nav="phase4" style="display:none;">◈ Phase 4</button>\n', '');
 edit("document.querySelector('[data-nav=\"phase4\"]').addEventListener('click', ()=>gotoPhase(4));\n", '');
 edit("  document.querySelector('[data-nav=\"phase4\"]').style.display = isMaster() ? '' : 'none';\n", '');
+edit("    document.querySelector('[data-nav=\"phase4\"]').style.display = '';\n", '');
 edit("  document.querySelector('[data-nav=\"phase4\"]').classList.toggle('active', ROUTE.page==='phase' && ROUTE.phase===4);\n", '');
 edit(/\n    <div class="card">\n      <div class="section-title">Programme Overview by Phase [\s\S]*?\n    <\/div>\n(?=    <div class="card">)/, '\n');
 edit(/\n          <div class="map-legend">\n            \$\{PHASES\.map[^\n]*\n          <\/div>/, '');

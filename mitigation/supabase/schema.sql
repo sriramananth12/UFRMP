@@ -121,6 +121,11 @@ begin
   execute format('drop policy if exists "master or own state" on %I.gantt_data', s);
   execute format('drop policy if exists "master or own state" on %I.budget_matrix', s);
   execute format('drop policy if exists "master or own state" on %I.kv_store', s);
+  -- added by supabase/login-off.sql while sign-in is switched off
+  execute format('drop policy if exists "open access" on %I.works', s);
+  execute format('drop policy if exists "open access" on %I.gantt_data', s);
+  execute format('drop policy if exists "open access" on %I.budget_matrix', s);
+  execute format('drop policy if exists "open access" on %I.kv_store', s);
   execute format('create policy "master or own state" on %1$I.works for all to authenticated '
                  'using ((select %1$I.is_master()) or city_id = (select %1$I.user_city())) '
                  'with check ((select %1$I.is_master()) or city_id = (select %1$I.user_city()))', s);

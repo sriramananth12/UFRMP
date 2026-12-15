@@ -79,7 +79,20 @@ once:
    `<that address>/auth/v1/health` on the blocked network should show a short line of
    text, not an error.
 6. Put that address in `SUPABASE_PROXY_URL` near the top of the script in
-   `index.html` and publish the page.
+   `ufrmp.html` and publish the page.
 
 The worker only forwards requests to this Supabase project. It holds no keys, and
 the same sign-in and per-city rules apply through it.
+
+## Sign-in switched off (since 2026-12-15)
+
+For now the dashboards open without a login: the front page lists every
+programme, and each programme page opens straight into the master view. Anyone
+with the link can view and edit the data. The logins themselves are kept.
+
+- **To switch it off** (as now): run `supabase/login-off.sql` in the SQL Editor.
+  `LOGIN_REQUIRED` is `false` near the top of the script in `ufrmp.html`.
+- **To switch it back on**: set `LOGIN_REQUIRED` to `true` in `ufrmp.html`, run
+  `node mitigation/build.mjs`, publish, then re-run `supabase/schema.sql` and
+  `mitigation/supabase/schema.sql` in the SQL Editor. Those remove the open
+  access and everyone signs in again with their old usernames and passwords.

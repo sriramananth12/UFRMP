@@ -4,7 +4,7 @@
 // Deploy steps: supabase/SETUP.md.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const LOGIN_EMAIL_DOMAIN = 'ufrmp.local'; // must match index.html
+const LOGIN_EMAIL_DOMAIN = 'ufrmp.local'; // must match ufrmp.html
 const USERNAME_RE = /^[A-Za-z0-9._-]{3,32}$/;
 const MIN_PASSWORD_LENGTH = 8;
 

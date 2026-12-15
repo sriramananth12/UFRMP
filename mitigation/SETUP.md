@@ -1,7 +1,7 @@
 # Mitigation portal: Supabase setup (one time)
 
-The portal is `mitigation/index.html` (live at `https://sriramananth12.github.io/UFRMP/mitigation/`
-once merged). Each programme card opens `programme.html?p=<programme>`, which has
+The programme list is the site's front page, `index.html` (live at
+`https://sriramananth12.github.io/UFRMP/`). Each mitigation programme card opens `programme.html?p=<programme>`, which has
 every feature of the UFRMP dashboard and starts with no data apart from the
 programme's states.
 
@@ -113,7 +113,8 @@ One master login works on every programme.
 ## 6. Publish and sign in
 
 Merge the pull request. Once GitHub Pages republishes, open
-`/UFRMP/mitigation/`, pick a programme and sign in as `MITIGATION_NDMA`.
+`/UFRMP/`, pick a programme and sign in as `MITIGATION_NDMA` (only while sign-in
+is on; see "Sign-in switched off" in `supabase/SETUP.md`).
 Usernames are not case-sensitive; passwords are.
 
 The first master sign-in on a programme saves its states (from
@@ -150,4 +151,4 @@ in `mitigation/supabase-config.js`.
   Edge Function and redeploy it, add it under Exposed schemas, and give the
   master a profile in it (step 5's SQL).
 - Changes to the UFRMP dashboard: run `node mitigation/build.mjs` to rebuild
-  `mitigation/programme.html` from `index.html`.
+  `mitigation/programme.html` from `ufrmp.html`.
