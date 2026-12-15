@@ -1,4 +1,4 @@
-// The mitigation programmes shown on the portal (index.html) and opened by
+// The mitigation programmes shown on the front page (../index.html) and opened by
 // programme.html?p=<slug>. Each programme keeps its data in its own Supabase
 // schema (`schema`), created by supabase/schema.sql. To add a programme, add an
 // entry here and a matching `select public.mitigation_setup_schema('<schema>');`

@@ -123,6 +123,8 @@ begin
     execute format('drop policy if exists "dashboard update" on public.%I', t);
     execute format('drop policy if exists "dashboard delete" on public.%I', t);
     execute format('drop policy if exists "master or own city" on public.%I', t);
+    -- added by login-off.sql while sign-in is switched off
+    execute format('drop policy if exists "open access" on public.%I', t);
     execute format('create policy "master or own city" on public.%I for all to authenticated '
                    'using ((select public.ufrmp_is_master()) or city_id = (select public.ufrmp_user_city())) '
                    'with check ((select public.ufrmp_is_master()) or city_id = (select public.ufrmp_user_city()))', t);

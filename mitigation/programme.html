@@ -350,7 +350,7 @@
     <div class="field"><label for="loginPass">Password</label><input id="loginPass" name="password" type="password" autocomplete="current-password" required></div>
     <div class="msg err" id="loginMsg"></div>
     <button class="btn" type="submit" id="loginBtn">Sign in</button>
-    <a href="index.html" style="display:block;text-align:center;margin-top:14px;font-size:12.5px;color:var(--water);">← All mitigation programmes</a>
+    <a href="../" style="display:block;text-align:center;margin-top:14px;font-size:12.5px;color:var(--water);">← All programmes</a>
   </form>
 </div>
 
@@ -367,7 +367,7 @@
       </div>
     </div>
     <div class="nav">
-      <button onclick="location.href='index.html'" title="Back to the list of mitigation programmes">⌂ All Programmes</button>
+      <button onclick="location.href='../'" title="Back to the list of programmes">⌂ All Programmes</button>
       <button data-nav="dashboard" class="active">◧ Dashboard</button>
             <button data-nav="contacts" style="display:none;">☏ Contact Details</button>
       <button data-nav="users" style="display:none;">⚿ User Logins</button>
@@ -376,7 +376,7 @@
     <div class="sidebar-city-list" id="sidebarCityList"></div>
     <div class="nav-spacer"></div>
     <div class="sidebar-user" id="sidebarUser" style="display:none;"></div>
-    <div class="sidebar-foot">Only signed-in users can see this data. State logins see their own state. Photos stored as embedded images.</div>
+    <div class="sidebar-foot" id="sidebarFoot">Only signed-in users can see this data. State logins see their own state. Photos stored as embedded images.</div>
   </div>
 
   <div class="main" id="main"></div>
@@ -398,7 +398,7 @@
 --------------------------------------------------------------- */
 const PROG_SLUG = new URLSearchParams(location.search).get('p') || '';
 const PROG = (window.MITIGATION_PROGRAMMES || []).find(p=>p.slug===PROG_SLUG);
-if(!PROG){ location.replace('index.html'); throw new Error('No mitigation programme "' + PROG_SLUG + '" in programmes.js'); }
+if(!PROG){ location.replace('../'); throw new Error('No mitigation programme "' + PROG_SLUG + '" in programmes.js'); }
 const PROG_NS = 'mitigation-' + PROG.slug + ':';
 const PROG_SUPABASE = window.MITIGATION_SUPABASE || {};
 const STATE_INFO = window.MITIGATION_STATE_INFO || {};
@@ -514,6 +514,11 @@ const supabaseClient = (window.supabase && typeof window.supabase.createClient =
    page only decide what is shown.
 --------------------------------------------------------------- */
 const LOGIN_EMAIL_DOMAIN = 'mitigation.local'; // must match mitigation/supabase/functions/mitigation-admin/index.ts
+// Sign-in is switched off for now (Sriram, 2026-12-15): the page opens
+// straight into the master view and the database lets anyone in
+// (supabase/login-off.sql). To bring sign-in back, set this to true and
+// re-run supabase/schema.sql (see supabase/SETUP.md).
+const LOGIN_REQUIRED = false;
 function usernameToEmail(username){ return String(username||'').trim().toLowerCase() + '@' + LOGIN_EMAIL_DOMAIN; }
 let CURRENT_USER = null; // { id, username, role:'master'|'city', cityId }
 function isMaster(){ return !!CURRENT_USER && CURRENT_USER.role === 'master'; }
@@ -3292,6 +3297,13 @@ window.signOut = signOut;
 function applyUserChrome(){
   const box = document.getElementById('sidebarUser');
   if(!CURRENT_USER){ box.style.display = 'none'; return; }
+  if(CURRENT_USER.open){
+    box.style.display = 'none';
+    document.querySelector('[data-nav="users"]').style.display = 'none';
+    document.querySelector('[data-nav="contacts"]').style.display = '';
+    document.getElementById('sidebarFoot').textContent = 'Photos stored as embedded images.';
+    return;
+  }
   const city = getCity(userCityId());
   const access = isMaster() ? 'Master · all states' : (city ? city.cityName : 'State login');
   box.innerHTML = `Signed in as <strong>${esc(CURRENT_USER.username)}</strong><br>${esc(access)}<br><button onclick="signOut()">Sign out</button>`;
@@ -3301,6 +3313,18 @@ function applyUserChrome(){
   document.querySelector('[data-nav="contacts"]').style.display = isMaster() ? '' : 'none';
   const sub = document.querySelector('.brand-sub');
   if(sub) sub.textContent = isMaster() ? PROG.short + ' · ALL STATES' : PROG.short + ' · ' + (city ? city.cityName.toUpperCase() : 'STATE');
+}
+// Sign-in switched off: everyone gets the master view, without User Logins.
+async function startOpen(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('main').innerHTML = '<div class="empty">Loading programme data…</div>';
+  CURRENT_USER = { id: 'open', username: '', role: 'master', cityId: null, open: true };
+  await loadAll();
+  applyUserChrome();
+  showStorageBanner();
+  render();
+  const xlsxFab = document.getElementById('xlsxFab');
+  if(xlsxFab) xlsxFab.disabled = false;
 }
 async function startSignedIn(user){
   document.getElementById('loginScreen').style.display = 'none';
@@ -3348,11 +3372,12 @@ function render(){
   else if(ROUTE.page==='contacts') renderContactsPage();
   else if(ROUTE.page==='phase') renderPhasePage(ROUTE.phase);
   else if(ROUTE.page==='city') renderCity();
-  else if(ROUTE.page==='users') renderUsers();
+  else if(ROUTE.page==='users' && !CURRENT_USER.open) renderUsers();
 }
 
 (async function init(){
   if(!SUPABASE_URL || !SUPABASE_ANON_KEY) return showLogin('This portal is not connected to Supabase yet. Put the project URL and anon key in mitigation/supabase-config.js (see mitigation/SETUP.md).');
+  if(!LOGIN_REQUIRED) return startOpen();
   if(!supabaseClient) return showLogin('The sign-in service could not be loaded. Check your internet connection and reload the page.');
   supabaseClient.auth.onAuthStateChange(event=>{
     // signed out elsewhere, or the session could not be renewed
